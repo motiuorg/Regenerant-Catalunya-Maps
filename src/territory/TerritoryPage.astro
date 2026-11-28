@@ -1,0 +1,103 @@
+---
+// /territory/ — PROTOTYPE layer: regeneration · pressures & struggles · both.
+//
+// Route gate (fail closed): this file lives OUTSIDE src/pages and is injected
+// as /territory/ by the integration in astro.config.mjs only
+//   - for the local dev server (`astro dev`), or
+//   - for a build with RC2_TERRITORY_LAYER=1.
+// A default `npm run build` (and therefore the current GitHub Pages deploy)
+// does not even see this module — its output is byte-identical to before. Even when enabled, a build only includes cases
+// that pass checkPublicationGate(); the local unreviewed fixture is never read
+// outside `astro dev`. Not linked from the main navigation.
+import Layout from "../components/Layout.astro";
+import TerritoryLayer from "../components/territory/TerritoryLayer.astro";
+import { loadTerritoryData } from "../lib/territory/adapter";
+import type { RegenPoint } from "../lib/territory/types";
+import { loadSectionConfig, fetchDatabaseRecords } from "../lib/notion";
+import { normalizeRecord, hasCatbis, isOrgActor } from "../lib/crm";
+import { flattenI18n } from "../lib/i18n";
+import fs from "node:fs";
+import path from "node:path";
+import yaml from "js-yaml";
+
+const data = loadTerritoryData({
+    dev: import.meta.env.DEV,
+    syntheticDemo: process.env.RC2_TERRITORY_SYNTHETIC_DEMO === "1",
+});
+
+// Regeneration layer: the SAME selection as the public map on /organizations/
+// (CATBIS + Agency~org + a real Place coordinate). Nothing new is selected here.
+let regen: RegenPoint[] = [...data.regen];
+const actorsSection = loadSectionConfig().find((s) => s.id === "actors");
+if (actorsSection?.database_id && import.meta.env.NOTION_API_KEY) {
+    try {
+        const records = await fetchDatabaseRecords(actorsSection.database_id);
+        const orgs = records.filter(hasCatbis).map(normalizeRecord).filter(isOrgActor);
+        regen = regen.concat(
+            orgs
+                .filter((a) => a.lat != null && a.lng != null)
+                .map((a) => ({
+                    id: a.id,
+                    name: a.name,
+                    lat: a.lat!,
+                    lng: a.lng!,
+                    place: a.placeName ?? a.placeAddress ?? "",
+                    comarca: a.area2[0] ?? "",
+                    url: a.website,
+                    synthetic: false,
+                })),
+        );
+    } catch (e: any) {
+        console.warn(`[territory] regeneration layer unavailable: ${e?.message ?? e}`);
+    }
+}
+data.regen = regen;
+
+const dict = flattenI18n(
+    yaml.load(fs.readFileSync(path.join(process.cwd(), "src/data/territory/i18n.yaml"), "utf8")),
+);
+const rawBase = import.meta.env.BASE_URL;
+const base = rawBase.endsWith("/") ? rawBase : `${rawBase}/`;
+
+if (data.mode === "production" && data.excludedCount > 0) {
+    console.info(`[territory] ${data.excludedCount} case(s) held back by the publication gate.`);
+}
+---
+
+<Layout
+    title="Territory (prototype)"
+    current="territory"
+    description="Prototype: regeneration, territorial pressures and the people defending Catalunya."
+    noindex={true}
+    i18nDict={dict}
+>
+    <script is:inline slot="head">
+        // Set the mode before first paint to avoid a light→dark flash.
+        (function () {
+            var M = ["regen", "pressures", "both"], m = "both";
+            try {
+                var q = new URLSearchParams(location.search).get("mode");
+                var s = localStorage.getItem("rc2-territory-mode");
+                m = M.indexOf(q) !== -1 ? q : M.indexOf(s) !== -1 ? s : "both";
+            } catch (e) {}
+            document.documentElement.setAttribute("data-territory-mode", m);
+        })();
+    </script>
+    <header class="hero hero--compact terr-hero">
+        <div class="hero__inner section">
+            <p class="eyebrow" data-i18n="terr.eyebrow">Prototype layer</p>
+            <h1 class="display" data-i18n="terr.title">Territory: regeneration, pressures and struggles</h1>
+            <p class="lede" data-i18n="terr.lede">{dict["terr.lede"].en}</p>
+        </div>
+    </header>
+    <section class="section section--wide">
+        <TerritoryLayer data={data} dict={dict} orgsHref={`${base}organizations/`} />
+    </section>
+</Layout>
+
+<style>
+    .terr-hero { padding: var(--space-10) 0 var(--space-6); }
+    .terr-hero .hero__inner { max-width: 1200px; margin: 0 auto; }
+    .terr-hero h1 { font-size: clamp(2rem, 4vw, 3rem); margin: var(--space-2) 0 var(--space-3); }
+    .terr-hero .lede { max-width: 70ch; color: var(--text-muted); }
+</style>

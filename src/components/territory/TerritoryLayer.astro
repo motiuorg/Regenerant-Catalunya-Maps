@@ -1,0 +1,499 @@
+---
+// TerritoryLayer — mode selector (Regeneration / Pressures & struggles / Both),
+// legend, MapLibre map, searchable case list and per-case detail.
+//
+// Self-contained so it can move to the /organizations/ map or a separate site
+// later. It receives already-gated data from src/lib/territory/adapter.ts and
+// never reads fixtures itself.
+import "../../styles/themes/territory-pressures.css";
+import type { TerritoryData } from "../../lib/territory/adapter";
+import { buildCaseIndex } from "../../lib/territory/adapter";
+import type { TerritoryCase, LocationPrecision } from "../../lib/territory/types";
+import type { I18nDict } from "../../lib/i18n";
+
+interface Props {
+    data: TerritoryData;
+    dict: I18nDict;
+    orgsHref: string;
+}
+const { data, dict, orgsHref } = Astro.props;
+const L = (key: string) => dict[key]?.en ?? key;
+
+const cases: TerritoryCase[] = data.cases.map((p) => p.case);
+const gateById = new Map(data.cases.map((p) => [p.case.id, p]));
+const isDev = data.mode === "dev-preview";
+
+const PINNABLE: LocationPrecision[] = ["exact", "approximate", "municipality"];
+const pinsFor = (c: TerritoryCase) =>
+    c.locations.filter((l) => l.coordinates && PINNABLE.includes(l.precision));
+
+const caseMarkers = cases.flatMap((c) =>
+    pinsFor(c).map((l) => ({
+        caseId: c.id,
+        locId: l.id,
+        title: c.title,
+        label: l.label,
+        lat: l.coordinates!.lat,
+        lng: l.coordinates!.lng,
+        precision: l.precision,
+        synthetic: c.synthetic,
+    })),
+);
+const listOnlyCount = cases.filter((c) => pinsFor(c).length === 0).length;
+
+const regen = data.regen.map((r) => ({
+    ...r,
+    text: `${r.name} ${r.place} ${r.comarca}`
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, ""),
+}));
+
+const index = buildCaseIndex(cases);
+const uniq = (xs: string[]) => Array.from(new Set(xs.filter(Boolean))).sort((a, b) => a.localeCompare(b));
+const sectors = uniq(cases.flatMap((c) => c.sectors));
+const areas = uniq([...cases.flatMap((c) => c.area.comarques ?? []), ...data.regen.map((r) => r.comarca)]);
+const activities = uniq(cases.map((c) => c.activityStatus.value));
+const evidences = (["lead", "partial", "sourced", "verified"] as const).filter((e) =>
+    cases.some((c) => c.evidenceStatus === e),
+);
+
+const safeJson = (obj: unknown) =>
+    JSON.stringify(obj).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
+
+const srcById = (c: TerritoryCase) => new Map(c.sources.map((s) => [s.id, s]));
+const srcLabel = (c: TerritoryCase, ids: string[]) => {
+    const m = srcById(c);
+    return ids.map((id) => m.get(id)).filter(Boolean);
+};
+---
+
+<section class="terr" aria-labelledby="terr-mode-label">
+    <div class="terr-preview" role="note">
+        <strong data-i18n="terr.previewTitle">{L("terr.previewTitle")}</strong>
+        <span data-i18n="terr.previewBody">{L("terr.previewBody")}</span>
+        {isDev && <span class="terr-preview__dev" data-i18n="terr.devBanner">{L("terr.devBanner")}</span>}
+    </div>
+
+    <fieldset class="terr-modes" data-terr-modes>
+        <legend id="terr-mode-label" class="terr-label" data-i18n="terr.mode.label">{L("terr.mode.label")}</legend>
+        <div class="terr-seg">
+            {(["regen", "pressures", "both"] as const).map((m) => (
+                <label class="terr-seg__opt">
+                    <input type="radio" name="terr-mode" value={m} checked={m === "both"} />
+                    <span data-i18n={`terr.mode.${m}`}>{L(`terr.mode.${m}`)}</span>
+                </label>
+            ))}
+        </div>
+    </fieldset>
+
+    <div class="terr-grid">
+        <div class="terr-mapcol">
+            <div
+                id="terr-map"
+                class="terr-map"
+                role="region"
+                aria-label={L("terr.map.label")}
+                data-i18n-aria="terr.map.label"
+                data-cases={safeJson(caseMarkers)}
+                data-regen={safeJson(regen)}
+            >
+                <noscript><p class="terr-map__msg" data-i18n="terr.map.noscript">{L("terr.map.noscript")}</p></noscript>
+            </div>
+            <p class="terr-map__msg" id="terr-map-failed" hidden data-i18n="terr.map.failed">{L("terr.map.failed")}</p>
+
+            <aside class="terr-legend" aria-labelledby="terr-legend-title">
+                <h2 id="terr-legend-title" class="terr-label" data-i18n="terr.legend.title">{L("terr.legend.title")}</h2>
+                <ul>
+                    <li class="terr-only-regen">
+                        <span class="terr-sym terr-sym--regen" aria-hidden="true"></span>
+                        <span data-i18n="terr.legend.regen">{L("terr.legend.regen")}</span>
+                    </li>
+                    <li class="terr-only-press">
+                        <span class="terr-sym terr-sym--case" aria-hidden="true"><i></i></span>
+                        <span data-i18n="terr.legend.caseExact">{L("terr.legend.caseExact")}</span>
+                    </li>
+                    <li class="terr-only-press">
+                        <span class="terr-sym terr-sym--case terr-sym--approx" aria-hidden="true"><i></i></span>
+                        <span data-i18n="terr.legend.caseApprox">{L("terr.legend.caseApprox")}</span>
+                    </li>
+                </ul>
+                <p class="terr-only-press terr-small" data-i18n="terr.legend.listOnly">{L("terr.legend.listOnly")}</p>
+                <p class="terr-only-press terr-small" data-i18n="terr.legend.neutral">{L("terr.legend.neutral")}</p>
+                {listOnlyCount > 0 && (
+                    <p class="terr-only-press terr-small" data-terr-listonly={listOnlyCount}>
+                        {L("terr.map.listOnlyCount").replace("{n}", String(listOnlyCount))}
+                    </p>
+                )}
+            </aside>
+        </div>
+
+        <div class="terr-listcol">
+            <form class="terr-filters" role="search" aria-labelledby="terr-filter-title" data-terr-filters onsubmit="return false">
+                <h2 id="terr-filter-title" class="terr-label" data-i18n="terr.filter.title">{L("terr.filter.title")}</h2>
+                <label class="terr-field">
+                    <span data-i18n="terr.filter.search">{L("terr.filter.search")}</span>
+                    <input type="search" name="q" autocomplete="off" placeholder={L("terr.filter.searchPh")} data-i18n-placeholder="terr.filter.searchPh" />
+                </label>
+                <div class="terr-selects">
+                    {[
+                        { name: "sector", key: "terr.filter.sector", opts: sectors.map((v) => ({ v, label: v, i18n: "" })) },
+                        { name: "area", key: "terr.filter.area", opts: areas.map((v) => ({ v, label: v, i18n: "" })) },
+                        { name: "activity", key: "terr.filter.activity", opts: activities.map((v) => ({ v, label: L(`terr.activity.${v}`), i18n: `terr.activity.${v}` })) },
+                        { name: "evidence", key: "terr.filter.evidence", opts: evidences.map((v) => ({ v, label: L(`terr.evidence.${v}`), i18n: `terr.evidence.${v}` })) },
+                    ].map((f) => (
+                        <label class="terr-field">
+                            <span data-i18n={f.key}>{L(f.key)}</span>
+                            <select name={f.name}>
+                                <option value="" data-i18n="terr.filter.any">{L("terr.filter.any")}</option>
+                                {f.opts.map((o) => (
+                                    <option value={o.v} data-i18n={o.i18n || undefined}>{o.label}</option>
+                                ))}
+                            </select>
+                        </label>
+                    ))}
+                </div>
+                <p class="terr-small" data-i18n="terr.filter.scopeNote">{L("terr.filter.scopeNote")}</p>
+                <div class="terr-filters__foot">
+                    <p class="terr-count" aria-live="polite" data-terr-count data-total={cases.length}>
+                        {L("terr.filter.count").replace("{shown}", String(cases.length)).replace("{total}", String(cases.length))}
+                    </p>
+                    <button type="reset" class="terr-btn" data-i18n="terr.filter.clear">{L("terr.filter.clear")}</button>
+                </div>
+            </form>
+
+            <section class="terr-only-press" aria-labelledby="terr-list-title">
+                <h2 id="terr-list-title" class="terr-h2" data-i18n="terr.list.title">{L("terr.list.title")}</h2>
+                {cases.length === 0 && (
+                    <p class="terr-empty" data-i18n="terr.list.none">{L("terr.list.none")}</p>
+                )}
+                <p class="terr-empty" data-terr-empty hidden data-i18n="terr.list.empty">{L("terr.list.empty")}</p>
+                <ol class="terr-list" data-terr-index={safeJson(index)}>
+                    {cases.map((c) => {
+                        const pins = pinsFor(c);
+                        const gate = gateById.get(c.id)!;
+                        return (
+                            <li class="terr-case" data-case-id={c.id} id={`case-${c.id}`}>
+                                <details>
+                                    <summary>
+                                        <span class="terr-case__glyph" aria-hidden="true" data-precision={pins[0]?.precision ?? "none"}><i></i></span>
+                                        <span class="terr-case__head">
+                                            <span class="terr-badges">
+                                                {c.synthetic && <span class="terr-badge terr-badge--syn" data-i18n="terr.badge.synthetic">{L("terr.badge.synthetic")}</span>}
+                                                {gate.origin === "local-fixture" && <span class="terr-badge terr-badge--local" data-i18n="terr.badge.local">{L("terr.badge.local")}</span>}
+                                                {!c.publicationApproved && <span class="terr-badge" data-i18n="terr.badge.notApproved">{L("terr.badge.notApproved")}</span>}
+                                            </span>
+                                            <span class="terr-case__title">{c.title}</span>
+                                            <span class="terr-case__meta">
+                                                <span>{c.area.label}</span> ·{" "}
+                                                <span data-i18n={`terr.activity.${c.activityStatus.value}`}>{L(`terr.activity.${c.activityStatus.value}`)}</span> ·{" "}
+                                                <span data-i18n={`terr.evidence.${c.evidenceStatus}`}>{L(`terr.evidence.${c.evidenceStatus}`)}</span> ·{" "}
+                                                {pins.length ? (
+                                                    <span data-i18n={`terr.precision.${pins[0].precision}`}>{L(`terr.precision.${pins[0].precision}`)}</span>
+                                                ) : (
+                                                    <span data-i18n="terr.list.noPin">{L("terr.list.noPin")}</span>
+                                                )}
+                                            </span>
+                                        </span>
+                                    </summary>
+
+                                    <div class="terr-case__body">
+                                        <h3 data-i18n="terr.case.what">{L("terr.case.what")}</h3>
+                                        <p>{c.summary}</p>
+                                        {c.contentLang && (
+                                            <p class="terr-small"><span data-i18n="terr.case.contentLang">{L("terr.case.contentLang")}</span>: {c.contentLang}</p>
+                                        )}
+
+                                        <h3 data-i18n="terr.case.location">{L("terr.case.location")}</h3>
+                                        <ul>
+                                            {c.locations.map((l) => (
+                                                <li>
+                                                    {l.label} — <strong data-i18n={`terr.precision.${l.precision}`}>{L(`terr.precision.${l.precision}`)}</strong>
+                                                    {l.note && <span class="terr-small"> {l.note}</span>}
+                                                    {l.precision === "municipality" && l.coordinates && (
+                                                        <p class="terr-warn" data-i18n="terr.case.pinWarning">{L("terr.case.pinWarning")}</p>
+                                                    )}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                        {pins.length > 0 && (
+                                            <button type="button" class="terr-btn" data-show-on-map={c.id} data-i18n="terr.list.showOnMap">{L("terr.list.showOnMap")}</button>
+                                        )}
+
+                                        <h3 data-i18n="terr.case.status">{L("terr.case.status")}</h3>
+                                        <p>
+                                            <strong data-i18n={`terr.activity.${c.activityStatus.value}`}>{L(`terr.activity.${c.activityStatus.value}`)}</strong>
+                                            {c.activityStatus.date && <> ({c.activityStatus.date})</>}
+                                            {c.activityStatus.note && <> — {c.activityStatus.note}</>}
+                                        </p>
+
+                                        <h3 data-i18n="terr.case.actors">{L("terr.case.actors")}</h3>
+                                        <ul>
+                                            {c.actors.map((a) => (
+                                                <li>
+                                                    <strong>{a.name}</strong> —{" "}
+                                                    <span data-i18n={`terr.role.${a.role}`}>{L(`terr.role.${a.role}`)}</span>{" "}
+                                                    (<span data-i18n={`terr.confidence.${a.roleConfidence}`}>{L(`terr.confidence.${a.roleConfidence}`)}</span>)
+                                                    {a.roleNote && <span class="terr-small"> {a.roleNote}</span>}
+                                                </li>
+                                            ))}
+                                        </ul>
+
+                                        <h3 data-i18n="terr.case.claims">{L("terr.case.claims")}</h3>
+                                        <ul class="terr-claims">
+                                            {c.claims.map((cl) => (
+                                                <li data-claim-type={cl.claimType}>
+                                                    <span class="terr-claimtype" data-i18n={`terr.claimType.${cl.claimType}`}>{L(`terr.claimType.${cl.claimType}`)}</span>
+                                                    <p>{cl.text}</p>
+                                                    <p class="terr-small">
+                                                        <span data-i18n="terr.case.attributed">{L("terr.case.attributed")}</span>: {cl.attributedTo}
+                                                        {cl.date && <> · {cl.date}</>} ·{" "}
+                                                        <span data-i18n="terr.case.uncertainty">{L("terr.case.uncertainty")}</span>:{" "}
+                                                        <span data-i18n={`terr.uncertaintyLevel.${cl.uncertainty}`}>{L(`terr.uncertaintyLevel.${cl.uncertainty}`)}</span>
+                                                        {cl.scopeNote && <> · {cl.scopeNote}</>}
+                                                    </p>
+                                                </li>
+                                            ))}
+                                        </ul>
+
+                                        <h3 data-i18n="terr.case.defenders">{L("terr.case.defenders")}</h3>
+                                        <p class="terr-small" data-i18n="terr.case.defendersNote">{L("terr.case.defendersNote")}</p>
+                                        {c.defenders.length === 0 ? (
+                                            <p data-i18n="terr.case.noDefenders">{L("terr.case.noDefenders")}</p>
+                                        ) : (
+                                            <ul>
+                                                {c.defenders.map((d) => (
+                                                    <li>
+                                                        <strong>{d.name}</strong> —{" "}
+                                                        <span data-i18n={`terr.relationship.${d.relationship}`}>{L(`terr.relationship.${d.relationship}`)}</span>{" "}
+                                                        (<span data-i18n={`terr.confidence.${d.relationshipStatus}`}>{L(`terr.confidence.${d.relationshipStatus}`)}</span>)
+                                                        {d.relationshipNote && <span class="terr-small"> {d.relationshipNote}</span>}
+                                                        {d.constructivePath && d.relationshipStatus !== "unresolved" && (
+                                                            <> · <a href={d.constructivePath.url} rel="noopener noreferrer" target="_blank"><span data-i18n="terr.case.learnMore">{L("terr.case.learnMore")}</span>: {d.constructivePath.label}</a></>
+                                                        )}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
+
+                                        <h3 data-i18n="terr.case.response">{L("terr.case.response")}</h3>
+                                        <p>
+                                            <span data-i18n={`terr.responseStatus.${c.response.status}`}>{L(`terr.responseStatus.${c.response.status}`)}</span>
+                                            {c.response.text && <> {c.response.text}</>}
+                                        </p>
+
+                                        <h3 data-i18n="terr.case.sources">{L("terr.case.sources")}</h3>
+                                        <ul class="terr-sources">
+                                            {c.sources.map((s) => (
+                                                <li>
+                                                    {s.url && !s.internalOnly ? (
+                                                        <a href={s.url} rel="noopener noreferrer" target="_blank">{s.title}</a>
+                                                    ) : (
+                                                        <span>{s.title}</span>
+                                                    )}
+                                                    {s.publisher && <> — {s.publisher}</>} ·{" "}
+                                                    {s.date ? s.date : <span data-i18n="terr.case.undated">{L("terr.case.undated")}</span>}
+                                                    {s.internalOnly && <> · <em data-i18n="terr.case.internal">{L("terr.case.internal")}</em></>}
+                                                </li>
+                                            ))}
+                                        </ul>
+
+                                        {c.openQuestions.length > 0 && (
+                                            <>
+                                                <h3 data-i18n="terr.case.questions">{L("terr.case.questions")}</h3>
+                                                <ul>{c.openQuestions.map((q) => <li>{q}</li>)}</ul>
+                                            </>
+                                        )}
+
+                                        <h3 data-i18n="terr.case.review">{L("terr.case.review")}</h3>
+                                        <p>
+                                            <span data-i18n={`terr.reviewStatus.${c.review.status}`}>{L(`terr.reviewStatus.${c.review.status}`)}</span>
+                                            {c.review.reviewDate && <> · {c.review.reviewDate}</>}
+                                            {c.review.note && <> — {c.review.note}</>}
+                                        </p>
+                                        {isDev && (
+                                            <div class="terr-gate" data-gate-ok={String(gate.gate.ok)}>
+                                                <p><strong data-i18n="terr.case.gate">{L("terr.case.gate")}</strong>:{" "}
+                                                    {gate.gate.ok ? (
+                                                        <span data-i18n="terr.case.gatePass">{L("terr.case.gatePass")}</span>
+                                                    ) : (
+                                                        <span data-i18n="terr.case.gateFail">{L("terr.case.gateFail")}</span>
+                                                    )}
+                                                </p>
+                                                {!gate.gate.ok && <ul class="terr-small">{gate.gate.reasons.map((r) => <li><code>{r}</code></li>)}</ul>}
+                                            </div>
+                                        )}
+                                    </div>
+                                </details>
+                            </li>
+                        );
+                    })}
+                </ol>
+            </section>
+
+            <section class="terr-only-regen" aria-labelledby="terr-regen-title">
+                <h2 id="terr-regen-title" class="terr-h2" data-i18n="terr.list.regenTitle">{L("terr.list.regenTitle")}</h2>
+                {regen.length === 0 ? (
+                    <p class="terr-small" data-i18n="terr.list.regenNone">{L("terr.list.regenNone")}</p>
+                ) : (
+                    <ul class="terr-regenlist">
+                        {regen.map((r) => (
+                            <li data-regen-id={r.id}>
+                                {r.synthetic && <span class="terr-badge terr-badge--syn" data-i18n="terr.badge.synthetic">{L("terr.badge.synthetic")}</span>}{" "}
+                                {r.url ? <a href={r.url} rel="noopener noreferrer" target="_blank">{r.name}</a> : r.name}
+                                <span class="terr-small"> — {r.place}</span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                <p><a href={orgsHref} data-i18n="terr.list.regenMore">{L("terr.list.regenMore")}</a></p>
+            </section>
+        </div>
+    </div>
+
+    <section class="terr-method" aria-labelledby="terr-method-title">
+        <h2 id="terr-method-title" class="terr-h2" data-i18n="terr.method.title">{L("terr.method.title")}</h2>
+        {["p1", "p2", "p3", "p4"].map((p) => <p data-i18n={`terr.method.${p}`}>{L(`terr.method.${p}`)}</p>)}
+        <p class="terr-small" data-i18n="terr.syntheticNote">{L("terr.syntheticNote")}</p>
+        <h3 data-i18n="terr.corrections.title">{L("terr.corrections.title")}</h3>
+        <p class="terr-placeholder" data-i18n="terr.corrections.placeholder">{L("terr.corrections.placeholder")}</p>
+    </section>
+</section>
+
+<style is:global>
+    /* Mode visibility. Without JS the attribute stays "both" (set server-side
+       on the radios), so everything remains visible. */
+    html[data-territory-mode="regen"] .terr-only-press { display: none !important; }
+    html[data-territory-mode="pressures"] .terr-only-regen { display: none !important; }
+    html[data-territory-mode] body { background: var(--paper); color: var(--text-primary); }
+    .terr-marker-case[hidden], .terr-marker-regen[hidden] { display: none !important; }
+    .maplibregl-popup-content { background: var(--paper) !important; color: var(--text-primary); }
+    .maplibregl-popup-tip { border-top-color: var(--paper) !important; border-bottom-color: var(--paper) !important; }
+</style>
+
+<style>
+    .terr { display: grid; gap: var(--space-6); }
+    .terr-preview {
+        display: grid; gap: var(--space-1);
+        border: 2px dashed var(--terr-case);
+        padding: var(--space-3) var(--space-4);
+        background: var(--surface-1);
+        font-size: 0.92rem;
+    }
+    .terr-preview strong { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--terr-case); }
+    .terr-preview__dev { font-family: var(--mono); font-size: 0.78rem; color: var(--text-muted); }
+    .terr-label { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 0 0 var(--space-2); font-weight: 500; }
+    .terr-h2 { font-family: var(--serif); font-weight: 500; font-size: 1.35rem; margin: 0 0 var(--space-3); color: var(--text-primary); }
+    .terr-small { font-size: 0.82rem; color: var(--text-muted); }
+
+    .terr-modes { border: 0; padding: 0; margin: 0; }
+    .terr-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border-default); }
+    .terr-seg__opt { position: relative; }
+    .terr-seg__opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .terr-seg__opt span {
+        display: block; padding: 0.6rem 1rem; min-height: 44px; box-sizing: border-box;
+        font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;
+        color: var(--text-primary); background: transparent; cursor: pointer;
+    }
+    .terr-seg__opt + .terr-seg__opt span { border-left: 1px solid var(--border-default); }
+    .terr-seg__opt input:checked + span { background: var(--text-primary); color: var(--paper); }
+    .terr-seg__opt input:checked + span::before { content: "● "; }
+    .terr-seg__opt input:focus-visible + span { outline: 3px solid var(--terr-case); outline-offset: 2px; }
+
+    .terr-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+    @media (max-width: 900px) { .terr-grid { grid-template-columns: 1fr; } }
+    .terr-mapcol { display: grid; gap: var(--space-3); position: sticky; top: calc(var(--nav-h, 64px) + 8px); }
+    @media (max-width: 900px) { .terr-mapcol { position: static; } }
+    .terr-map { width: 100%; height: clamp(380px, 62vh, 700px); border: 1px solid var(--border-subtle); background: var(--surface-1); }
+    @media (max-width: 720px) { .terr-map { height: 360px; } }
+    .terr-map__msg { padding: var(--space-2) var(--space-3); margin: 0; border: 1px solid var(--terr-case); background: var(--surface-1); font-size: 0.88rem; }
+    .terr-legend li span:last-child, .terr-legend p { font-size: 0.85rem; }
+
+    .terr-legend { border: 1px solid var(--border-subtle); padding: var(--space-3) var(--space-4); background: var(--surface-1); }
+    .terr-legend ul { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: grid; gap: var(--space-2); }
+    .terr-legend li { display: flex; gap: var(--space-3); align-items: center; font-size: 0.88rem; }
+    .terr-legend p { margin: var(--space-1) 0 0; }
+    .terr-sym { flex: none; width: 18px; height: 18px; display: inline-block; }
+    .terr-sym--regen { border-radius: 50%; background: var(--terr-regen); border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--terr-regen); }
+    .terr-sym--case { position: relative; }
+    .terr-sym--case i, .terr-case__glyph i {
+        position: absolute; inset: 2px; transform: rotate(45deg);
+        background: var(--terr-case); border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--terr-case);
+    }
+    .terr-sym--case i::after, .terr-case__glyph i::after {
+        /* the "fracture": a paper-coloured diagonal notch through the diamond */
+        content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: var(--paper); transform: translateX(-50%) rotate(-25deg);
+    }
+    .terr-sym--approx i, .terr-case__glyph[data-precision="municipality"] i, .terr-case__glyph[data-precision="approximate"] i {
+        background: var(--paper); border: 2px solid var(--terr-case); box-shadow: none;
+    }
+    .terr-sym--approx::before {
+        content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1.5px dashed var(--terr-case);
+    }
+    .terr-sym--approx i::after, .terr-case__glyph[data-precision="municipality"] i::after, .terr-case__glyph[data-precision="approximate"] i::after { display: none; }
+    .terr-case__glyph[data-precision="none"] i { background: transparent; border: 1.5px solid var(--text-muted); box-shadow: none; inset: 4px; }
+    .terr-case__glyph[data-precision="none"] i::after { display: none; }
+
+    .terr-filters { border: 1px solid var(--border-subtle); padding: var(--space-4); display: grid; gap: var(--space-3); background: var(--surface-1); }
+    .terr-field { display: grid; gap: var(--space-1); font-size: 0.85rem; }
+    .terr-field input, .terr-field select {
+        font: inherit; font-size: 0.95rem; padding: 0.5rem 0.6rem; min-height: 40px;
+        color: var(--text-primary); background: var(--paper); border: 1px solid var(--border-default); border-radius: 0;
+    }
+    .terr-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+    @media (max-width: 480px) { .terr-selects { grid-template-columns: 1fr; } }
+    .terr-filters__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+    .terr-count { margin: 0; font-family: var(--mono); font-size: 0.78rem; }
+    .terr-btn {
+        font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+        padding: 0.5rem 0.8rem; min-height: 40px; cursor: pointer;
+        color: var(--text-primary); background: transparent; border: 1px solid var(--border-default);
+    }
+    .terr-btn:hover { background: var(--surface-2); }
+    :where(.terr) :focus-visible { outline: 3px solid var(--terr-case); outline-offset: 2px; }
+
+    .terr-empty { border-left: 3px solid var(--terr-case); padding: var(--space-2) var(--space-3); background: var(--surface-1); }
+    .terr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+    .terr-case { border: 1px solid var(--border-subtle); background: var(--surface-1); }
+    .terr-case.is-selected { border-color: var(--terr-case); box-shadow: 0 0 0 1px var(--terr-case); }
+    .terr-case summary { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); cursor: pointer; list-style: none; }
+    .terr-case summary::-webkit-details-marker { display: none; }
+    .terr-case__glyph { position: relative; flex: none; width: 18px; height: 18px; margin-top: 4px; }
+    .terr-case__head { display: grid; gap: var(--space-1); }
+    .terr-case__title { font-family: var(--serif); font-size: 1.1rem; line-height: 1.3; }
+    .terr-case__meta { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .terr-badges { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+    .terr-badge { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.1rem 0.35rem; border: 1px solid var(--border-default); color: var(--text-muted); }
+    .terr-badge--syn { border-style: dashed; color: var(--text-primary); }
+    .terr-badge--local { border-color: var(--terr-case); color: var(--terr-case); }
+    .terr-case__body { padding: 0 var(--space-4) var(--space-4); font-size: 0.92rem; line-height: 1.55; }
+    .terr-case__body :is(p, li) { font-size: 0.92rem; line-height: 1.55; }
+    .terr-case__body .terr-small, .terr-case__body .terr-small li { font-size: 0.8rem; }
+    .terr-case__body h3 { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); margin: var(--space-4) 0 var(--space-1); font-weight: 500; }
+    .terr-case__body ul { margin: 0; padding-left: 1.1rem; }
+    .terr-case__body p { margin: 0 0 var(--space-1); }
+    .terr-claims { list-style: none; padding: 0 !important; display: grid; gap: var(--space-2); }
+    .terr-claims li { border-left: 2px solid var(--border-default); padding-left: var(--space-3); }
+    .terr-claims li[data-claim-type="editorial-note"] { border-left-style: dotted; }
+    .terr-claimtype { font-family: var(--mono); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--terr-case); }
+    .terr-warn { border: 1px dashed var(--terr-case); padding: var(--space-1) var(--space-2); font-size: 0.82rem; margin-top: var(--space-1) !important; }
+    .terr-gate { margin-top: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px dashed var(--border-default); }
+    .terr-gate code { font-size: 0.75rem; }
+    .terr-case a, .terr-regenlist a, .terr-only-regen a { color: var(--primary); }
+    .terr-regenlist { padding-left: 1.1rem; display: grid; gap: var(--space-1); }
+
+    .terr-method { border-top: 1px solid var(--border-default); padding-top: var(--space-5); max-width: 72ch; }
+    .terr-method p { line-height: 1.6; }
+    .terr-method h3 { font-family: var(--serif); font-weight: 500; }
+    .terr-placeholder { border: 2px dashed var(--border-default); padding: var(--space-3); font-family: var(--mono); font-size: 0.85rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .terr *, .terr *::before, .terr *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    }
+</style>
+
+<script>
+    import { initTerritory } from "../../lib/territory/client";
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTerritory);
+    else initTerritory();
+</script>

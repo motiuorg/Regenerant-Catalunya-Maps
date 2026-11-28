@@ -1,0 +1,182 @@
+# UI strings for the territorial-pressures layer (en / ca / es). Merged into the
+# page dictionary by src/pages/territory/[...slug].astro. Case CONTENT is not
+# translated here — it carries its own contentLang.
+terr:
+  title: { en: "Territory: regeneration, pressures and struggles", ca: "Territori: regeneració, pressions i lluites", es: "Territorio: regeneración, presiones y luchas" }
+  eyebrow: { en: "Prototype layer", ca: "Capa prototip", es: "Capa prototipo" }
+  lede:
+    en: "Explore who is regenerating Catalunya, what specific projects, sites or decisions put pressure on the territory, and who is documented as defending or caring for it. A case is not an organization: each actor appears with its specific role in each case."
+    ca: "Explora qui regenera Catalunya, quins projectes, llocs o decisions concrets pressionen el territori i qui consta documentadament que el defensa o en té cura. Un cas no és una organització: cada actor hi apareix amb el seu rol concret en cada cas."
+    es: "Explora quién regenera Cataluña, qué proyectos, lugares o decisiones concretos presionan el territorio y quién consta documentadamente que lo defiende o lo cuida. Un caso no es una organización: cada actor aparece con su rol concreto en cada caso."
+  previewTitle: { en: "Preview — not published", ca: "Previsualització — no publicat", es: "Vista previa — no publicado" }
+  previewBody:
+    en: "Draft for discussion. Cases shown here are research material that has NOT been approved for publication. Concerns are attributed to their sources and are not findings of wrongdoing."
+    ca: "Esborrany per a debat. Els casos que es mostren són material de recerca NO aprovat per a publicació. Les preocupacions s'atribueixen a les seves fonts i no són constatacions d'irregularitats."
+    es: "Borrador para debate. Los casos que se muestran son material de investigación NO aprobado para publicación. Las preocupaciones se atribuyen a sus fuentes y no son constataciones de irregularidades."
+  devBanner:
+    en: "Local dev preview: includes unreviewed local cases and SYNTHETIC examples. This view is only produced by the local dev server."
+    ca: "Previsualització local de desenvolupament: inclou casos locals sense revisar i exemples SINTÈTICS. Aquesta vista només la genera el servidor local."
+    es: "Vista previa local de desarrollo: incluye casos locales sin revisar y ejemplos SINTÉTICOS. Esta vista solo la genera el servidor local."
+  mode:
+    label: { en: "Map layer", ca: "Capa del mapa", es: "Capa del mapa" }
+    regen: { en: "Regeneration", ca: "Regeneració", es: "Regeneración" }
+    pressures: { en: "Pressures & struggles", ca: "Pressions i lluites", es: "Presiones y luchas" }
+    both: { en: "Both", ca: "Totes dues", es: "Ambas" }
+  legend:
+    title: { en: "Legend", ca: "Llegenda", es: "Leyenda" }
+    regen: { en: "Regenerative actor (circle)", ca: "Actor regeneratiu (cercle)", es: "Actor regenerativo (círculo)" }
+    caseExact: { en: "Case — exact site (solid diamond)", ca: "Cas — lloc exacte (diamant ple)", es: "Caso — lugar exacto (diamante lleno)" }
+    caseApprox: { en: "Case — municipality / approximate, not the site (hollow diamond, dashed ring)", ca: "Cas — municipi / aproximat, no el lloc (diamant buit, anell discontinu)", es: "Caso — municipio / aproximado, no el lugar (diamante hueco, anillo discontinuo)" }
+    listOnly: { en: "Cases without a supported location are listed only, never pinned.", ca: "Els casos sense ubicació justificada només surten a la llista, mai al mapa.", es: "Los casos sin ubicación justificada solo aparecen en la lista, nunca en el mapa." }
+    neutral: { en: "A marker shows that a case is documented here; it does not measure harm, guilt or certainty.", ca: "Un marcador indica que hi ha un cas documentat; no mesura dany, culpa ni certesa.", es: "Un marcador indica que hay un caso documentado; no mide daño, culpa ni certeza." }
+  map:
+    label: { en: "Map of cases and regenerative actors", ca: "Mapa de casos i actors regeneratius", es: "Mapa de casos y actores regenerativos" }
+    failed: { en: "Basemap tiles could not load (markers may lack context). Every case is available in the list.", ca: "No s'han pogut carregar les tessel·les del mapa base (els marcadors poden quedar sense context). Tots els casos són a la llista.", es: "No se han podido cargar las teselas del mapa base (los marcadores pueden quedar sin contexto). Todos los casos están en la lista." }
+    noscript: { en: "The map needs JavaScript. All cases are listed below.", ca: "El mapa necessita JavaScript. Tots els casos són a la llista de sota.", es: "El mapa necesita JavaScript. Todos los casos están en la lista de abajo." }
+    listOnlyCount: { en: "{n} case(s) in the list have no supported location and are not on the map.", ca: "{n} cas(os) de la llista no tenen ubicació justificada i no són al mapa.", es: "{n} caso(s) de la lista no tienen ubicación justificada y no están en el mapa." }
+  filter:
+    title: { en: "Search and filter cases", ca: "Cerca i filtra casos", es: "Busca y filtra casos" }
+    search: { en: "Search cases, places and actors", ca: "Cerca casos, llocs i actors", es: "Busca casos, lugares y actores" }
+    searchPh: { en: "e.g. water, data centre, Bages…", ca: "p. ex. aigua, centre de dades, Bages…", es: "p. ej. agua, centro de datos, Bages…" }
+    sector: { en: "Sector", ca: "Sector", es: "Sector" }
+    area: { en: "Area (comarca)", ca: "Àrea (comarca)", es: "Área (comarca)" }
+    activity: { en: "Activity status", ca: "Estat de l'activitat", es: "Estado de la actividad" }
+    evidence: { en: "Evidence status", ca: "Estat de l'evidència", es: "Estado de la evidencia" }
+    any: { en: "Any", ca: "Qualsevol", es: "Cualquiera" }
+    clear: { en: "Clear filters", ca: "Neteja els filtres", es: "Borrar filtros" }
+    scopeNote: { en: "Sector and status filters apply to cases; search and area also filter regenerative actors.", ca: "Els filtres de sector i estat s'apliquen als casos; la cerca i l'àrea també filtren els actors regeneratius.", es: "Los filtros de sector y estado se aplican a los casos; la búsqueda y el área también filtran los actores regenerativos." }
+    count: { en: "Showing {shown} of {total} cases in this dataset", ca: "Es mostren {shown} de {total} casos d'aquest conjunt de dades", es: "Se muestran {shown} de {total} casos de este conjunto de datos" }
+  list:
+    title: { en: "Cases", ca: "Casos", es: "Casos" }
+    empty:
+      en: "No cases in this dataset match these filters. This does not mean there is no pressure or opposition in this area — only that none is recorded here."
+      ca: "Cap cas d'aquest conjunt de dades coincideix amb aquests filtres. Això no vol dir que no hi hagi pressió ni oposició en aquesta zona — només que aquí no n'hi ha cap de registrada."
+      es: "Ningún caso de este conjunto de datos coincide con estos filtros. Esto no significa que no haya presión ni oposición en esta zona — solo que aquí no hay ninguna registrada."
+    none:
+      en: "This build contains no approved cases. Cases appear here only after case-level editorial approval and evidence checks."
+      ca: "Aquesta versió no conté cap cas aprovat. Els casos només hi apareixen després d'una aprovació editorial per cas i de comprovar-ne l'evidència."
+      es: "Esta versión no contiene ningún caso aprobado. Los casos solo aparecen tras una aprobación editorial por caso y la comprobación de su evidencia."
+    regenTitle: { en: "Regenerative actors on the map", ca: "Actors regeneratius al mapa", es: "Actores regenerativos en el mapa" }
+    regenNone: { en: "No regenerative actors with coordinates in this build.", ca: "En aquesta versió no hi ha actors regeneratius amb coordenades.", es: "En esta versión no hay actores regenerativos con coordenadas." }
+    regenMore: { en: "Full directory of organizations →", ca: "Directori complet d'organitzacions →", es: "Directorio completo de organizaciones →" }
+    showOnMap: { en: "Show on map", ca: "Mostra al mapa", es: "Mostrar en el mapa" }
+    noPin: { en: "List only — no supported location", ca: "Només llista — sense ubicació justificada", es: "Solo lista — sin ubicación justificada" }
+  badge:
+    synthetic: { en: "SYNTHETIC — fictional example", ca: "SINTÈTIC — exemple fictici", es: "SINTÉTICO — ejemplo ficticio" }
+    local: { en: "Local fixture — unreviewed", ca: "Fixture local — sense revisar", es: "Fixture local — sin revisar" }
+    notApproved: { en: "Not approved for publication", ca: "No aprovat per a publicació", es: "No aprobado para publicación" }
+  case:
+    what: { en: "What the activity or decision is", ca: "Què és l'activitat o la decisió", es: "Qué es la actividad o la decisión" }
+    location: { en: "Location and precision", ca: "Ubicació i precisió", es: "Ubicación y precisión" }
+    status: { en: "Activity status", ca: "Estat de l'activitat", es: "Estado de la actividad" }
+    actors: { en: "Actors and their case-specific roles", ca: "Actors i el seu rol en aquest cas", es: "Actores y su rol en este caso" }
+    claims: { en: "Statements, by type and attribution", ca: "Afirmacions, per tipus i atribució", es: "Afirmaciones, por tipo y atribución" }
+    defenders: { en: "Defenders and initiatives", ca: "Defensors i iniciatives", es: "Defensores e iniciativas" }
+    defendersNote: { en: "Listed with the status of their documented relationship to this case. Proximity alone is not a relationship; inclusion does not imply endorsement.", ca: "Es llisten amb l'estat de la seva relació documentada amb aquest cas. La proximitat no és una relació; incloure'ls no implica cap aval.", es: "Se listan con el estado de su relación documentada con este caso. La proximidad no es una relación; incluirlos no implica respaldo." }
+    noDefenders: { en: "No documented defender relationship in this dataset.", ca: "No hi ha cap relació de defensa documentada en aquest conjunt de dades.", es: "No hay ninguna relación de defensa documentada en este conjunto de datos." }
+    response: { en: "Company or institution response", ca: "Resposta de l'empresa o institució", es: "Respuesta de la empresa o institución" }
+    sources: { en: "Sources", ca: "Fonts", es: "Fuentes" }
+    internal: { en: "internal research note — not public", ca: "nota interna de recerca — no pública", es: "nota interna de investigación — no pública" }
+    undated: { en: "undated", ca: "sense data", es: "sin fecha" }
+    questions: { en: "Remaining questions", ca: "Preguntes pendents", es: "Preguntas pendientes" }
+    review: { en: "Review and publication state", ca: "Estat de revisió i publicació", es: "Estado de revisión y publicación" }
+    gate: { en: "Publication gate", ca: "Control de publicació", es: "Control de publicación" }
+    gateFail: { en: "Fails — this case cannot appear in a production build:", ca: "No el supera — aquest cas no pot sortir en una versió de producció:", es: "No lo supera — este caso no puede aparecer en una versión de producción:" }
+    gatePass: { en: "Passes all configured checks.", ca: "Supera tots els controls configurats.", es: "Supera todos los controles configurados." }
+    attributed: { en: "Attributed to", ca: "Atribuït a", es: "Atribuido a" }
+    uncertainty: { en: "Uncertainty", ca: "Incertesa", es: "Incertidumbre" }
+    learnMore: { en: "Learn more / get involved", ca: "Més informació / implica-t'hi", es: "Más información / implícate" }
+    pinWarning: { en: "Marker is at the municipality centroid — it is NOT the facility or project site.", ca: "El marcador és al centre del municipi — NO és la instal·lació ni el lloc del projecte.", es: "El marcador está en el centro del municipio — NO es la instalación ni el lugar del proyecto." }
+    contentLang: { en: "Case content language", ca: "Idioma del contingut del cas", es: "Idioma del contenido del caso" }
+  precision:
+    exact: { en: "Exact site", ca: "Lloc exacte", es: "Lugar exacto" }
+    approximate: { en: "Approximate (not the exact site)", ca: "Aproximat (no el lloc exacte)", es: "Aproximado (no el lugar exacto)" }
+    municipality: { en: "Municipality-level (not the site)", ca: "Nivell municipal (no el lloc)", es: "Nivel municipal (no el lugar)" }
+    territory: { en: "Territory / comarca level — not pinned", ca: "Nivell territorial / comarcal — sense marcador", es: "Nivel territorial / comarcal — sin marcador" }
+    unknown: { en: "Unknown — not pinned", ca: "Desconeguda — sense marcador", es: "Desconocida — sin marcador" }
+  activity:
+    proposed: { en: "Proposed", ca: "Proposat", es: "Propuesto" }
+    permitted: { en: "Permitted", ca: "Autoritzat", es: "Autorizado" }
+    under-construction: { en: "Under construction (reported)", ca: "En construcció (segons fonts)", es: "En construcción (según fuentes)" }
+    operating: { en: "Operating", ca: "En funcionament", es: "En funcionamiento" }
+    former: { en: "Former activity", ca: "Activitat anterior", es: "Actividad anterior" }
+    closed: { en: "Closed", ca: "Tancat", es: "Cerrado" }
+    unknown: { en: "Unknown / to verify", ca: "Desconegut / per verificar", es: "Desconocido / por verificar" }
+  evidence:
+    lead: { en: "Research lead", ca: "Pista de recerca", es: "Pista de investigación" }
+    partial: { en: "Partially sourced", ca: "Fonts parcials", es: "Fuentes parciales" }
+    sourced: { en: "Sourced", ca: "Amb fonts", es: "Con fuentes" }
+    verified: { en: "Verified", ca: "Verificat", es: "Verificado" }
+  claimType:
+    reported-impact: { en: "Reported / alleged impact", ca: "Impacte denunciat / al·legat", es: "Impacto denunciado / alegado" }
+    forecast-impact: { en: "Forecast or proposed impact", ca: "Impacte previst o proposat", es: "Impacto previsto o propuesto" }
+    measured-observation: { en: "Independently measured", ca: "Mesurat de manera independent", es: "Medido de forma independiente" }
+    judicial-finding: { en: "Judicial finding", ca: "Resolució judicial", es: "Resolución judicial" }
+    regulatory-finding: { en: "Regulatory finding", ca: "Resolució administrativa", es: "Resolución administrativa" }
+    project-status: { en: "Project status", ca: "Estat del projecte", es: "Estado del proyecto" }
+    editorial-note: { en: "Editorial note", ca: "Nota editorial", es: "Nota editorial" }
+  role:
+    operator: { en: "Operator", ca: "Operador", es: "Operador" }
+    former-operator: { en: "Former operator", ca: "Antic operador", es: "Antiguo operador" }
+    promoter: { en: "Promoter", ca: "Promotor", es: "Promotor" }
+    parent-company: { en: "Parent company", ca: "Empresa matriu", es: "Empresa matriz" }
+    regulator: { en: "Regulator", ca: "Regulador", es: "Regulador" }
+    permit-issuer: { en: "Permit issuer", ca: "Atorga el permís", es: "Otorga el permiso" }
+    transport-provider: { en: "Transport provider", ca: "Transport", es: "Transporte" }
+    financier: { en: "Financier", ca: "Finançador", es: "Financiador" }
+    supplier: { en: "Supplier", ca: "Proveïdor", es: "Proveedor" }
+    other: { en: "Other / to define", ca: "Altres / per definir", es: "Otro / por definir" }
+  confidence:
+    documented: { en: "documented", ca: "documentat", es: "documentado" }
+    reported: { en: "reported", ca: "segons fonts", es: "según fuentes" }
+    to-verify: { en: "to verify", ca: "per verificar", es: "por verificar" }
+    unresolved: { en: "unresolved", ca: "no resolt", es: "no resuelto" }
+  uncertaintyLevel:
+    low: { en: "low", ca: "baixa", es: "baja" }
+    medium: { en: "medium", ca: "mitjana", es: "media" }
+    high: { en: "high", ca: "alta", es: "alta" }
+    unresolved: { en: "unresolved", ca: "no resolta", es: "no resuelta" }
+  relationship:
+    litigant: { en: "Litigant", ca: "Part litigant", es: "Parte litigante" }
+    popular-prosecution: { en: "Popular prosecution (acusació popular)", ca: "Acusació popular", es: "Acusación popular" }
+    campaign: { en: "Campaign", ca: "Campanya", es: "Campaña" }
+    protest-support: { en: "Protest support", ca: "Suport a la protesta", es: "Apoyo a la protesta" }
+    restoration: { en: "Restoration", ca: "Restauració", es: "Restauración" }
+    alternative: { en: "Alternative", ca: "Alternativa", es: "Alternativa" }
+    monitoring: { en: "Monitoring", ca: "Seguiment", es: "Seguimiento" }
+    other: { en: "Organizing context", ca: "Context d'organització", es: "Contexto de organización" }
+  responseStatus:
+    not-collected: { en: "Not collected yet.", ca: "Encara no recollida.", es: "Aún no recogida." }
+    requested: { en: "Requested, awaiting reply.", ca: "Sol·licitada, pendent de resposta.", es: "Solicitada, pendiente de respuesta." }
+    received: { en: "Received.", ca: "Rebuda.", es: "Recibida." }
+    declined: { en: "Declined to respond.", ca: "Ha declinat respondre.", es: "Ha declinado responder." }
+  reviewStatus:
+    research-lead: { en: "Research lead", ca: "Pista de recerca", es: "Pista de investigación" }
+    needs-evidence: { en: "Needs evidence", ca: "Calen evidències", es: "Faltan evidencias" }
+    in-review: { en: "In review", ca: "En revisió", es: "En revisión" }
+    approved: { en: "Approved", ca: "Aprovat", es: "Aprobado" }
+  method:
+    title: { en: "Method and limitations", ca: "Mètode i limitacions", es: "Método y limitaciones" }
+    p1:
+      en: "Each case is a specific activity, site or decision — not an organization. Actors are linked to a case with a specific role (operator, promoter, regulator, permit issuer, transport provider…) and the evidence for that role. A regulator, parent company, supplier or financier is not automatically the operator or liable for an impact."
+      ca: "Cada cas és una activitat, un lloc o una decisió concrets — no una organització. Els actors s'hi vinculen amb un rol concret (operador, promotor, regulador, qui atorga el permís, transport…) i l'evidència d'aquest rol. Un regulador, una empresa matriu, un proveïdor o un finançador no és automàticament l'operador ni el responsable d'un impacte."
+      es: "Cada caso es una actividad, un lugar o una decisión concretos — no una organización. Los actores se vinculan con un rol concreto (operador, promotor, regulador, quien otorga el permiso, transporte…) y la evidencia de ese rol. Un regulador, una empresa matriz, un proveedor o un financiador no es automáticamente el operador ni el responsable de un impacto."
+    p2:
+      en: "Statements are typed: reported or alleged impacts, forecast impacts, independently measured observations, and judicial or regulatory findings (with their exact scope and date). That a project exists does not mean every claim about it is verified."
+      ca: "Les afirmacions es classifiquen: impactes denunciats o al·legats, impactes previstos, observacions mesurades de manera independent i resolucions judicials o administratives (amb el seu abast i data exactes). Que un projecte existeixi no vol dir que totes les afirmacions sobre ell estiguin verificades."
+      es: "Las afirmaciones se clasifican: impactos denunciados o alegados, impactos previstos, observaciones medidas de forma independiente y resoluciones judiciales o administrativas (con su alcance y fecha exactos). Que un proyecto exista no significa que todas las afirmaciones sobre él estén verificadas."
+    p3:
+      en: "Markers are placed only where a location is supported, and their precision is shown. A municipality-level marker is not the facility. Cases without a supported location stay in the list. This dataset is partial: absence here is not absence on the ground."
+      ca: "Només es posen marcadors on la ubicació està justificada, i se'n mostra la precisió. Un marcador municipal no és la instal·lació. Els casos sense ubicació justificada es queden a la llista. Aquest conjunt de dades és parcial: que no hi surti res no vol dir que no hi hagi res."
+      es: "Solo se colocan marcadores donde la ubicación está justificada, y se muestra su precisión. Un marcador municipal no es la instalación. Los casos sin ubicación justificada se quedan en la lista. Este conjunto de datos es parcial: que no aparezca nada no significa que no haya nada."
+    p4:
+      en: "Before any publication: primary-source checking, human editorial review, consultation with affected communities and defenders where appropriate, an opportunity for the subject to respond, and legal/editorial review."
+      ca: "Abans de qualsevol publicació: comprovació de fonts primàries, revisió editorial humana, consulta amb les comunitats afectades i els defensors quan escaigui, oportunitat de resposta per a la part afectada i revisió legal i editorial."
+      es: "Antes de cualquier publicación: comprobación de fuentes primarias, revisión editorial humana, consulta con las comunidades afectadas y los defensores cuando proceda, oportunidad de respuesta para la parte afectada y revisión legal y editorial."
+  corrections:
+    title: { en: "Corrections", ca: "Correccions", es: "Correcciones" }
+    placeholder:
+      en: "[Placeholder] A corrections and right-of-reply mechanism has not been configured yet. It must exist before any case is published."
+      ca: "[Marcador de posició] Encara no s'ha configurat cap mecanisme de correccions i dret de rèplica. Ha d'existir abans de publicar cap cas."
+      es: "[Marcador de posición] Aún no se ha configurado ningún mecanismo de correcciones y derecho de réplica. Debe existir antes de publicar ningún caso."
+  syntheticNote: { en: "All names, places and claims in SYNTHETIC entries are invented.", ca: "Tots els noms, llocs i afirmacions de les entrades SINTÈTIQUES són inventats.", es: "Todos los nombres, lugares y afirmaciones de las entradas SINTÉTICAS son inventados." }

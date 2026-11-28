@@ -1,0 +1,171 @@
+# SYNTHETIC territory cases — FICTIONAL, for development, tests and labelled demos.
+# Every company, group, place, claim and source here is invented. No real
+# company, organization or municipality is named. Coordinates sit inside
+# Catalunya only so the map renders; they do not refer to any real site.
+# The loader forces `synthetic: true` on everything in this file.
+
+regeneration:
+  - id: syn-regen-1
+    name: "SYNTHETIC — Cooperativa Arrel Fictícia"
+    lat: 41.95
+    lng: 1.55
+    place: "Vilaficta (fictional)"
+    comarca: "Exemple Nord"
+    url: null
+    synthetic: true
+  - id: syn-regen-2
+    name: "SYNTHETIC — Xarxa de Llavors Inventada"
+    lat: 41.22
+    lng: 0.95
+    place: "Riuimaginari (fictional)"
+    comarca: "Exemple Sud"
+    url: null
+    synthetic: true
+
+cases:
+  - id: syn-quarry-vilaficta
+    title: "SYNTHETIC — Fictional quarry expansion, Vilaficta"
+    summary: "Invented example: a fictional company proposes to expand a quarry. Used to demonstrate an exact-site marker and an approved-shaped record."
+    contentLang: en
+    sectors: [extraction]
+    pressureTypes: [land-use, water]
+    area: { label: "Exemple Nord (fictional)", comarques: ["Exemple Nord"] }
+    locations:
+      - id: site
+        label: "Fictional quarry site"
+        municipality: "Vilaficta (fictional)"
+        comarca: "Exemple Nord"
+        coordinates: { lat: 42.02, lng: 1.72 }
+        precision: exact
+        locationSource: s1
+    activityStatus: { value: proposed, note: "Fictional planning application.", source: s1, date: "2026-01-15" }
+    actors:
+      - actorId: syn-actor-quarryco
+        name: "SYNTHETIC — Pedra Inventada SL"
+        kind: company
+        role: promoter
+        roleNote: "Applicant in the fictional planning file."
+        roleConfidence: documented
+        evidence: [s1]
+      - actorId: syn-actor-council
+        name: "SYNTHETIC — Vilaficta council"
+        kind: public-body
+        role: permit-issuer
+        roleNote: "Decides on the fictional municipal licence; not the operator."
+        roleConfidence: documented
+        evidence: [s1]
+    claims:
+      - id: c1
+        text: "The fictional application describes a 12-hectare expansion."
+        claimType: project-status
+        attributedTo: "Fictional planning file"
+        sources: [s1]
+        date: "2026-01-15"
+        uncertainty: low
+      - id: c2
+        text: "A fictional neighbours' group reports concern about dust and spring flows."
+        claimType: reported-impact
+        attributedTo: "SYNTHETIC — Veïns de Vilaficta"
+        sources: [s2]
+        date: "2026-02-03"
+        uncertainty: medium
+    defenders:
+      - actorId: syn-def-veins
+        name: "SYNTHETIC — Veïns de Vilaficta"
+        relationship: campaign
+        relationshipNote: "Filed fictional objections to the application."
+        relationshipStatus: documented
+        evidence: [s2]
+        constructivePath: null
+    response: { status: not-collected }
+    openQuestions: ["Fictional: has the hydrological study been published?"]
+    sources:
+      - { id: s1, title: "Fictional planning file 2026/001", url: null, publisher: "Vilaficta (fictional)", date: "2026-01-15", sourceType: primary-official }
+      - { id: s2, title: "Fictional objection letter", url: null, publisher: "Veïns de Vilaficta (fictional)", date: "2026-02-03", sourceType: campaign }
+    evidenceStatus: sourced
+    review: { status: approved, reviewedBy: "synthetic-fixture", reviewDate: "2026-11-28", note: "Approved-shaped SYNTHETIC record for demo/gate tests." }
+    publicationApproved: true
+    synthetic: true
+
+  - id: syn-logistics-riuimaginari
+    title: "SYNTHETIC — Fictional logistics hub, Riuimaginari"
+    summary: "Invented example of a municipality-level marker: the pin is the fictional municipality centroid, not the project parcel."
+    contentLang: en
+    sectors: [logistics, energy]
+    pressureTypes: [land-use, energy]
+    area: { label: "Exemple Sud (fictional)", comarques: ["Exemple Sud"] }
+    locations:
+      - id: muni
+        label: "Riuimaginari (municipality centroid)"
+        municipality: "Riuimaginari (fictional)"
+        comarca: "Exemple Sud"
+        coordinates: { lat: 41.3, lng: 1.1 }
+        precision: municipality
+        locationSource: s1
+        note: "Municipality centroid only — parcel not identified."
+    activityStatus: { value: under-construction, note: "Fictional; status to verify.", source: s1, date: "2026-10-01" }
+    actors:
+      - actorId: syn-actor-hub
+        name: "SYNTHETIC — Logística Imaginària SA"
+        kind: company
+        role: promoter
+        roleConfidence: reported
+        evidence: [s1]
+    claims:
+      - id: c1
+        text: "A fictional campaign attributes future water demand concerns to the hub; no measured figure exists in this dataset."
+        claimType: forecast-impact
+        attributedTo: "SYNTHETIC — Plataforma Riuimaginari"
+        sources: [s2]
+        uncertainty: high
+    defenders:
+      - actorId: syn-def-plataforma
+        name: "SYNTHETIC — Plataforma Riuimaginari"
+        relationship: protest-support
+        relationshipNote: "Relationship to this specific project unresolved in the fictional record."
+        relationshipStatus: unresolved
+        evidence: [s2]
+    response: { status: not-collected }
+    openQuestions: ["Fictional: which parcel?", "Fictional: is construction confirmed?"]
+    sources:
+      - { id: s1, title: "Fictional press note", url: null, publisher: "Diari Inventat (fictional)", date: "2026-10-01", sourceType: press }
+      - { id: s2, title: "Fictional campaign leaflet", url: null, publisher: null, date: null, sourceType: campaign }
+    evidenceStatus: partial
+    review: { status: needs-evidence }
+    publicationApproved: false
+    synthetic: true
+
+  - id: syn-stream-lead
+    title: "SYNTHETIC — Fictional stream contamination lead"
+    summary: "Invented research lead with no supported location: stays in the list, never on the map."
+    contentLang: en
+    sectors: [agri-food]
+    pressureTypes: [water-quality]
+    area: { label: "Exemple Nord (fictional)", comarques: ["Exemple Nord"] }
+    locations:
+      - { id: unknown, label: "Fictional stream — site not verified", precision: unknown, coordinates: null }
+    activityStatus: { value: unknown }
+    actors:
+      - actorId: syn-actor-farm
+        name: "SYNTHETIC — Granja Fictícia SL"
+        kind: company
+        role: other
+        roleNote: "Named in an unverified fictional note; role to verify."
+        roleConfidence: to-verify
+        evidence: []
+    claims:
+      - id: c1
+        text: "A fictional note alleges contamination; no source has been checked."
+        claimType: reported-impact
+        attributedTo: "Fictional internal note"
+        sources: [s1]
+        uncertainty: unresolved
+    defenders: []
+    response: { status: not-collected }
+    openQuestions: ["Fictional: find original reporting."]
+    sources:
+      - { id: s1, title: "Fictional internal note", url: null, date: "2026-03-01", sourceType: internal-research, internalOnly: true }
+    evidenceStatus: lead
+    review: { status: research-lead }
+    publicationApproved: false
+    synthetic: true

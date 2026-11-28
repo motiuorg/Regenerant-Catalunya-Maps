@@ -13,3 +13,9 @@ Calendar Events *.csv
 Programs & Initiatives *.csv
 Catalunya — Comarques*.md
 CRM restructuring *.md
+
+# Territorial-pressures preview: real, UNREVIEWED case fixtures stay local-only.
+# Only *.example.yaml templates in local/ are tracked.
+local/*
+!local/README.md
+!local/*.example.yaml

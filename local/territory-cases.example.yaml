@@ -1,0 +1,47 @@
+# TEMPLATE for local/territory-cases.local.yaml (copy, rename, fill in).
+# Contains placeholders only — no real allegations. Schema: src/lib/territory/types.ts
+cases:
+  - id: example-case-slug            # immutable slug, e.g. the Case ID on the Notion page
+    title: "<case title>"
+    summary: "<what the activity / decision is, neutrally worded>"
+    contentLang: en                  # en | ca | es — language of this content
+    sectors: [<sector>]              # e.g. extraction, data-centres, agri-food
+    pressureTypes: [<type>]          # e.g. water, land-use, energy
+    area: { label: "<comarca or area>", comarques: ["<Comarca>"] }
+    locations:
+      - id: loc1
+        label: "<place as stated in the source>"
+        municipality: null
+        comarca: null
+        coordinates: null            # { lat, lng } ONLY if supported by a source
+        precision: unknown           # exact | approximate | municipality | territory | unknown
+        locationSource: null         # source id supporting the coordinate
+        note: null
+    activityStatus: { value: unknown, note: null, source: null, date: null }
+    actors:
+      - actorId: "<CRM page id or slug>"
+        name: "<legal actor>"
+        kind: company                # company | public-body | campaign | civil-society | community | other
+        role: other                  # operator | former-operator | promoter | parent-company | regulator | permit-issuer | transport-provider | financier | supplier | other
+        roleNote: "<case-specific role>"
+        roleConfidence: to-verify    # documented | reported | to-verify
+        evidence: []                 # source ids
+        crmTags: []                  # informational only, ignored by the gate
+    claims:
+      - id: c1
+        text: "<attributed statement>"
+        claimType: reported-impact   # reported-impact | forecast-impact | measured-observation | judicial-finding | regulatory-finding | project-status | editorial-note
+        attributedTo: "<who says this>"
+        sources: []
+        date: null
+        uncertainty: unresolved      # low | medium | high | unresolved
+        scopeNote: null              # required for judicial/regulatory findings
+    defenders: []                    # only documented relationships, each with evidence
+    response: { status: not-collected }
+    openQuestions: []
+    sources:
+      - { id: s1, title: "<source>", url: null, publisher: null, date: null, sourceType: other, internalOnly: true }
+    evidenceStatus: lead             # lead | partial | sourced | verified
+    review: { status: research-lead, reviewedBy: null, reviewDate: null, note: null }
+    publicationApproved: false       # case-level decision; must stay false until reviewed
+    synthetic: false

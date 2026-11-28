@@ -175,3 +175,18 @@ To expose a new actor/program/event on the microsite, tag it `CATBIS` + `fluvia`
 | `src/styles/themes/editorial-organic.css` | Colours, fonts, radius |
 | `src/styles/theme.css` | Swap active theme |
 | `astro.config.mjs` | Site/base path for GitHub Pages |
+
+## Territorial pressures prototype (`/territory/`) — not deployed
+
+A draft layer with three modes (Regeneration · Pressures & struggles · Both). It
+is **excluded from the default build and the GitHub Pages deploy**. It is
+available under `npm run dev` at `/territory/`, or in a build with
+`RC2_TERRITORY_LAYER=1`. Real, unreviewed cases live only in the git-ignored
+`local/territory-cases.local.yaml` and are never read by a build. See
+[`docs/territorial-pressures-layer.md`](docs/territorial-pressures-layer.md).
+
+```bash
+npm test               # unit tests (publication gate, adapter, filters)
+npm run test:e2e       # browser checks against `npm run dev`
+npm run check:artifacts  # scan dist/ for unreviewed case content and secrets
+```

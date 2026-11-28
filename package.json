@@ -8,7 +8,11 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "node --test tests/*.test.ts",
+    "test:e2e": "node tests/e2e/territory.e2e.mjs",
+    "check:artifacts": "node scripts/scan-artifacts.mjs dist",
+    "build:territory-demo": "RC2_TERRITORY_LAYER=1 RC2_TERRITORY_SYNTHETIC_DEMO=1 astro build && node scripts/scan-artifacts.mjs dist --allow-synthetic"
   },
   "dependencies": {
     "@motiu/design": "github:motiuorg/motiu-design#v0.2.3",

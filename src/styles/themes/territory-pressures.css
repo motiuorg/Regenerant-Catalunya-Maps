@@ -1,0 +1,35 @@
+/* Territorial pressures palette — a darker, investigative reading of the
+   editorial-organic theme. Applied ONLY on the /territory/ page, when <html>
+   carries data-territory-mode="pressures" or "both" (set by that page). No
+   other page sets the attribute, so the main site palette is untouched.
+   Contrast (approx.): text #ece7de on #151413 ≈ 15:1; muted #b2aa9e ≈ 8:1;
+   accent #e8b04a ≈ 9:1. */
+html[data-territory-mode="pressures"],
+html[data-territory-mode="both"] {
+  --paper: #151413;
+  --bone: #1c1b19;
+  --ivory: #23211e;
+  --umber: #ece7de;
+  --ink: #ece7de;
+  --rule: #b2aa9e;
+  --primary: #e8b04a;
+  --primary-hover: #f2c46e;
+  --primary-foreground: #151413;
+  --accent: #e8b04a;
+  --accent-foreground: #151413;
+  --btn-primary-bg: #ece7de;
+  --btn-primary-fg: #151413;
+  --border-default: color-mix(in srgb, #ece7de 45%, transparent);
+  --border-subtle: color-mix(in srgb, #ece7de 18%, transparent);
+  --terr-case: #e8b04a;
+  --terr-regen: #8fe84a;
+  color-scheme: dark;
+}
+html[data-territory-mode="regen"] {
+  --terr-case: #8a2200;
+  --terr-regen: #2c5a0d;
+}
+html {
+  --terr-case: #8a2200;
+  --terr-regen: #2c5a0d;
+}
