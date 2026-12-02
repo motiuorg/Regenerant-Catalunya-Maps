@@ -72,3 +72,9 @@ Also: many SAPs and a few Descriptions open with "Relevant to CATBIS as…" / "S
 2. Rewrite the ~9 tier-A and 7 tier-B entries into clean visitor-facing text (can be drafted for review before writing to Notion).
 3. Strip the "Area2 …" sentences (tier C) in bulk.
 4. Add a build-time warning in `src/lib/crm.ts` that flags SAP/Description matching `Giulio|assumed|inferred|Area2|ReFi|request|knowledge base|verify` so this cannot regress.
+
+## 4. Status (2026-12-02)
+- SAP is no longer published by the website (commit "stop publishing the SAP field"). It remains in Notion as an internal field.
+- Description fixes written to Notion: Vallformosa Foundation, Fiare Banca Etica, Ajuntament de Barcelona, Animal Latitude, Aethnic, Ecologistes en Acció de Catalunya, Observatori del Paisatge de Catalunya (internal remarks and "relevant to CATBIS" phrasing removed).
+- Empty Descriptions filled: Co•Re — Re.Rural Learning Center, Biovilla, FemProComuns, Goteo, Transition Network International.
+- Left empty on purpose: Sam Rossiter, Daniel Rudolph, Duncan Crowley (private individuals, not shown on the site) and the row named "?" (no identifying info; needs a human).
