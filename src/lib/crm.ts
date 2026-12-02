@@ -10,7 +10,6 @@ export interface CrmActor {
   id: string;
   name: string;
   description: string;
-  whyItMatters: string;
   website: string | null;
   publicEmail: string | null;
   linkedin: string | null;
@@ -136,7 +135,6 @@ export function normalizeRecord(record: NormalizedRecord): CrmActor {
     id: record.id,
     name: String(props["Name"] ?? "Untitled"),
     description: String(props["Description"] ?? ""),
-    whyItMatters: String(props["SAP"] ?? ""),
     website: toNullableString(props["Website"]),
     publicEmail: toNullableString(props["Public Email"]),
     linkedin: toNullableString(props["LinkedIn"]),
