@@ -152,7 +152,7 @@ const safeJson = (obj: any) =>
             </div>
 
             <p class="actor-description">
-              {actor.description || actor.whyItMatters || <span data-i18n="common.noDescription">No description available.</span>}
+              {actor.description || <span data-i18n="common.noDescription">No description available.</span>}
             </p>
 
             <div class="actor-badges">
@@ -187,12 +187,6 @@ const safeJson = (obj: any) =>
           </div>
 
           <div class="actor-card__details" hidden>
-            {actor.whyItMatters && (
-              <div class="detail-block">
-                <h4 data-i18n="fluv.orgs.why">Why it matters on the Fluvià</h4>
-                <p>{actor.whyItMatters}</p>
-              </div>
-            )}
             {actor.actorRoles.length > 0 && (
               <div class="detail-block">
                 <h4 data-i18n="fluv.orgs.role">Role in the ecosystem</h4>
@@ -249,7 +243,7 @@ const safeJson = (obj: any) =>
       function matchesSearch(actor) {
         const term = normalize(filters.search).trim();
         if (!term) return true;
-        const haystack = normalize([actor.name, actor.description, actor.whyItMatters].join(" "));
+        const haystack = normalize([actor.name, actor.description].join(" "));
         return haystack.includes(term);
       }
 

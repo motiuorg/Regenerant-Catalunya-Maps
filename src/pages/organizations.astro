@@ -237,7 +237,7 @@ const safeJson = (obj: any) =>
                         </div>
 
                         <p class="actor-description">
-                            {actor.description || actor.whyItMatters || (
+                            {actor.description || (
                                 <span data-i18n="common.noDescription">
                                     No description available.
                                 </span>
@@ -283,14 +283,6 @@ const safeJson = (obj: any) =>
                     </div>
 
                     <div class="actor-card__details" hidden>
-                        {actor.whyItMatters && (
-                            <div class="detail-block">
-                                <h4 data-i18n="common.whyItMatters">
-                                    Why it matters
-                                </h4>
-                                <p>{actor.whyItMatters}</p>
-                            </div>
-                        )}
 
                         {actor.publicEmail && (
                             <div class="detail-block">
@@ -446,7 +438,7 @@ const safeJson = (obj: any) =>
                 const term = normalize(filters.search).trim();
                 if (!term) return true;
                 const haystack = normalize(
-                    [actor.name, actor.description, actor.whyItMatters].join(
+                    [actor.name, actor.description].join(
                         " ",
                     ),
                 );

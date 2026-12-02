@@ -27,7 +27,7 @@ const markers = mapped.map((a) => ({
     type: a.actorType ?? "",
     territory: a.area2[0] ?? "",
     place: a.placeName ?? a.placeAddress ?? "",
-    desc: (a.description || a.whyItMatters || "").slice(0, 200),
+    desc: (a.description || "").slice(0, 200),
     website: a.website,
     color: a.thirdTags.length ? priorityColor(a.thirdTags[0]) : "",
     tags: a.thirdTags.slice(0, 3),
